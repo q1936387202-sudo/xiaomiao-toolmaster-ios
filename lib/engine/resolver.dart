@@ -11,6 +11,8 @@ import '../features/net_tools.dart';
 import '../features/settings_page.dart';
 import '../features/text_tools.dart';
 import 'calc_engine.dart';
+import 'data_engine.dart';
+import 'gallery_engine.dart';
 import 'image_engine.dart';
 import 'info_engine.dart';
 import 'text_engine.dart';
@@ -32,6 +34,41 @@ const _bingImg = 'https://www.bing.com/images/search?q={q}';
 const _bing = 'https://www.bing.com/search?q={q}';
 
 double _d(Map<String, String> v, String k, [double d = 0]) => double.tryParse(v[k] ?? '') ?? d;
+
+/// 按工具名推断图源关键词，让每个壁纸/图集工具的默认内容对得上
+String _kwFor(String label) {
+  const rules = <String, String>{
+    '二次元': '二次元',
+    'Cosplay': 'cosplay',
+    '黑丝': '黑丝',
+    '樱花': '樱花',
+    '头像': '头像',
+    '4K': '4k壁纸',
+    '8K': '8k壁纸',
+    '必应': '风景',
+    '表情': '表情包',
+    '视频壁纸': '动态壁纸',
+    '买家秀': '买家秀',
+    '今日老婆': '美女',
+    '随机': '美女',
+    '鲜花': '鲜花',
+    '搜图': '风景',
+    '图标': '图标',
+    '相机': '风景',
+    '壁纸': '壁纸',
+  };
+  for (final e in rules.entries) {
+    if (label.contains(e.key)) return e.value;
+  }
+  return '壁纸';
+}
+
+String _srcFor(String label) {
+  if (label.contains('必应') || label.contains('4K') || label.contains('8K')) return 'bing';
+  if (label.contains('花瓣') || label.contains('搜图')) return 'huaban';
+  if (label.contains('头像') || label.contains('表情')) return 'baidu';
+  return 'duitang';
+}
 
 /// 把原版 222 个工具页映射成实际可用的页面
 Widget buildToolPageFor(OriginalTool t) {
@@ -94,7 +131,7 @@ Widget buildToolPageFor(OriginalTool t) {
     case 'AvatarTwo':
     case 'AvatarDetails':
     case 'AvatarMake':
-      return const GalleryPage();
+      return GalleryToolPage(title: label, keyword: _kwFor(label), source: _srcFor(label));
     case 'Selfie':
       return _uns(label, '原版是调用相机自拍存图，iOS 侧要走 image_picker 相机权限。', '先在「图集壁纸」里选图，或直接用系统相机。');
     case 'WallpaperOne':
@@ -127,7 +164,7 @@ Widget buildToolPageFor(OriginalTool t) {
     case 'SgameQuery':
     case 'SgameInfo':
     case 'SearchPicture':
-      return const GalleryPage();
+      return GalleryToolPage(title: label, keyword: _kwFor(label), source: _srcFor(label));
 
     // ---------- 文本 ----------
     case 'Base64':
@@ -298,13 +335,13 @@ Widget buildToolPageFor(OriginalTool t) {
     case 'DailyCheckInDetail':
       return _store('打卡详情', 'checkin_list');
     case 'IpAddress':
-      return _web('IP 查询', 'https://www.bing.com/search?q={q}+IP地址归属地', hint: '输入 IP 或留空查本机');
+      return IpInfoPage(title: label);
     case 'PostalCode':
       return _web('邮编查询', 'https://www.bing.com/search?q={q}+邮编');
     case 'College':
       return _web('院校查询', 'https://www.bing.com/search?q={q}+分数线');
     case 'ExchangeRate':
-      return _web('汇率换算', 'https://www.bing.com/search?q={q}+汇率');
+      return FxPage(title: label);
     case 'TodaysGoldPrice':
       return _web('今日金价', 'https://www.bing.com/search?q=今日金价');
     case 'OilPrice':
@@ -316,7 +353,7 @@ Widget buildToolPageFor(OriginalTool t) {
     case 'ColorfulRainbowWeather':
     case 'WeatherRanking':
     case 'TemperatureMap':
-      return _web('天气', 'https://www.bing.com/search?q={q}+天气');
+      return WeatherPage(title: label);
     case 'Stock':
       return _web('股票', 'https://www.bing.com/search?q={q}+股价');
     case 'BoxOfficeRankings':
@@ -382,12 +419,11 @@ Widget buildToolPageFor(OriginalTool t) {
     case 'GameSearch':
       return _web('游戏搜索', 'https://www.bing.com/search?q={q}+游戏');
     case 'HotSearch':
-      return _web('热搜', 'https://www.bing.com/search?q=今日热搜');
     case 'News':
     case 'TechNews':
     case 'DailyMorningNews':
     case 'ShadiaoNews':
-      return _web(label, _bing + '+新闻');
+      return HotRankPage(title: label);
     case 'Ruozhiba':
       return _web('弱智吧', 'https://www.bing.com/search?q={q}+弱智吧');
     case 'WechatArticleParser':
@@ -470,7 +506,7 @@ Widget buildToolPageFor(OriginalTool t) {
     case 'TodayWife':
     case 'GirlfriendScore':
     case 'BuyerWelfare':
-      return const GalleryPage();
+      return GalleryToolPage(title: label, keyword: _kwFor(label), source: _srcFor(label));
     case 'Brains':
       return _list('脑筋急转弯', kBrains);
     case 'RumorRefutation':
