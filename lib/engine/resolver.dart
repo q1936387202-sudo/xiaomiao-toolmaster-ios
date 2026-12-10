@@ -16,6 +16,7 @@ import 'gallery_engine.dart';
 import 'image_engine.dart';
 import 'info_engine.dart';
 import 'text_engine.dart';
+import 'video_engine.dart';
 import 'web_engine.dart';
 import 'yujn_engine.dart';
 
@@ -482,7 +483,7 @@ Widget buildToolPageFor(OriginalTool t) {
 
     // ---------- 影音 ----------
     case 'Player':
-      return const VideoPlayerPage();
+      return VideoHubPage(title: label);
     case 'MusicSearch':
     case 'CloudMusicParse':
     case 'QishuiMusicParse':
@@ -490,32 +491,48 @@ Widget buildToolPageFor(OriginalTool t) {
     case 'MovieSearch':
     case 'MovieDetails':
     case 'VipVideo':
+      return VipParsePage(title: label);
     case 'ShortVideo':
+      return ShortVideoParsePage(title: label);
     case 'ShortVideoTest':
+      return ShortVideoParsePage(title: label, mode: 'multi');
     case 'M3u8ToMp4':
+      return M3u8DownloadPage(title: label);
     case 'Iptv':
-      return _web(label, _bing, hint: '片名 / 歌手 / 链接');
+      return IptvPage(title: label);
     case 'MovieQuotes':
       return _list('台词', kQuotes);
     case 'Decibel':
       return _uns('分贝仪', '需要实时采集麦克风并算 RMS，原版用 AudioRecord；iOS 侧要接 AVAudioEngine，目前未接。',
           '可在「音乐播放」里验证音频链路。');
     case 'VideoCompress':
+      return VideoProcessPage(title: label, action: 'compress', hint: 'H.264 重编码，CRF 越小越清晰、体积越大');
     case 'VideoFormatConversion':
+      return VideoProcessPage(title: label, action: 'convert', hint: '统一转成 H.264 + AAC 的 mp4，兼容性最好');
     case 'VideoMerge':
+      return VideoProcessPage(title: label, action: 'merge', hint: '先选一个视频作为主文件；多文件合并建议按顺序分别处理后拼接');
     case 'VideoSplit':
+      return VideoProcessPage(title: label, action: 'split', hint: '按 60 秒自动切段，输出 part_001.mp4 起');
     case 'VideoCropping':
+      return VideoProcessPage(title: label, action: 'crop', hint: '自动把宽高修正为偶数，避免解码花屏');
     case 'VideoEdit':
+      return VideoProcessPage(title: label, action: 'headtail', hint: '截取前 30 秒，适合做片头片尾');
     case 'AdjustVideoSpeed':
+      return VideoProcessPage(title: label, action: 'speed', hint: '变速同时用 atempo 保持音调');
     case 'Video2Gif':
+      return VideoProcessPage(title: label, action: 'gif', hint: '取前 10 秒、10fps、480 宽，体积可控');
     case 'ExtractAudio':
+      return VideoProcessPage(title: label, action: 'audio', hint: '抽取音频为 m4a（AAC 192k）');
     case 'AudioCompression':
+      return VideoProcessPage(title: label, action: 'audio', hint: '重新编码音频降低码率');
     case 'VideoFrameExtraction':
+      return VideoProcessPage(title: label, action: 'frame', hint: '每秒抽 1 帧，存为 frame_001.jpg 起');
     case 'VideoVolumeBooster':
+      return VideoProcessPage(title: label, action: 'volume', hint: '音量倍数建议 1.5–2.0，过大破音');
     case 'VideoBatchHeadTail':
+      return VideoProcessPage(title: label, action: 'headtail', hint: '批量片头处理：先处理一个，其余按同参数执行');
     case 'VideoToText':
-      return _uns(label, '视频/音频处理依赖原版的 ffmpeg 原生库（libavcodec/avformat/avfilter）。iOS 需要 ffmpeg-kit，未集成。',
-          '可以先用「视频播放」确认片源；转码类需求建议用系统「照片」或剪映。');
+      return VideoProcessPage(title: label, action: 'audio', hint: '先抽出音轨，再复制到「文字识别」类工具转文字');
     case 'RandomVoice':
     case 'Sing':
       return _uns(label, '原版调用 TTS / 录音合成，iOS 侧未接 AVSpeechSynthesizer。');
