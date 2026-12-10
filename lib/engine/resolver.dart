@@ -17,6 +17,7 @@ import 'image_engine.dart';
 import 'info_engine.dart';
 import 'text_engine.dart';
 import 'web_engine.dart';
+import 'yujn_engine.dart';
 
 Widget _img(String t, String p) => GenericImagePage(title: t, preset: p);
 Widget _txt(String t, List<String> ops, [String hint = '输入文本']) =>
@@ -131,9 +132,19 @@ Widget buildToolPageFor(OriginalTool t) {
     case 'AvatarTwo':
     case 'AvatarDetails':
     case 'AvatarMake':
-      return GalleryToolPage(title: label, keyword: _kwFor(label), source: _srcFor(label));
+      return YujnGalleryPage(
+        title: label,
+        mode: 'urllist',
+        endpoint: 'https://api.yujn.cn/api/sjtp.php',
+        query: const {'type': 'json'},
+      );
     case 'Selfie':
-      return _uns(label, '原版是调用相机自拍存图，iOS 侧要走 image_picker 相机权限。', '先在「图集壁纸」里选图，或直接用系统相机。');
+      return YujnGalleryPage(
+        title: label,
+        mode: 'images',
+        endpoint: 'http://api.yujn.cn/api/hlx_zipai.php',
+        query: const {'type': 'json'},
+      );
     case 'WallpaperOne':
     case 'WallpaperTwo':
     case 'WallpaperHome':
@@ -143,21 +154,53 @@ Widget buildToolPageFor(OriginalTool t) {
     case 'WallpaperDetail':
     case 'FourWallpaper':
     case 'FourWallpaperSearch':
+      return YujnGalleryPage(title: label, mode: 'cat', endpoint: 'https://api.yujn.cn/api/4k.php');
     case 'EightKWallpaper':
+      return YujnGalleryPage(
+        title: label,
+        mode: 'single',
+        endpoint: 'https://api.yujn.cn/api/8kbz.php',
+        query: const {'type': 'json'},
+      );
     case 'BingWallpaper':
     case 'PictureBing':
-    case 'ColorfulRainbowWallpaper':
+      return GalleryToolPage(title: label, keyword: '风景', source: 'bing');
     case 'RandomImage':
     case 'RandomImageHistory':
     case 'RandomBeauties':
+      return YujnGalleryPage(
+        title: label,
+        mode: 'adesk',
+        endpoint: 'http://service.picasso.adesk.com/v1/vertical/vertical',
+        query: const {'limit': '30', 'skip': '0', 'adult': 'false', 'first': '1', 'order': 'hot'},
+      );
+    case 'ACGImage':
+    case 'Cosplay':
+      return YujnGalleryPage(
+        title: label,
+        mode: 'images',
+        endpoint: 'https://api.yujn.cn/api/cosplay.php',
+        query: const {'type': 'json'},
+      );
+    case 'Yht':
+      return YujnGalleryPage(
+        title: label,
+        mode: 'urllist',
+        endpoint: 'https://api.yujn.cn/api/sjtp.php',
+        query: const {'type': 'json'},
+      );
+    case 'BeautifulHeisi':
+      return YujnGalleryPage(
+        title: label,
+        mode: 'single',
+        endpoint: 'http://api.yujn.cn/api/heisi.php',
+        query: const {'type': 'json'},
+      );
+    case 'ColorfulRainbowWallpaper':
     case 'VideoWallpaperOne':
     case 'VideoWallpaperTwo':
     case 'VideoWallpaperPlayer':
     case 'CameraWall':
-    case 'ACGImage':
-    case 'Cosplay':
-    case 'Yht':
-    case 'BeautifulHeisi':
     case 'IconSearch':
     case 'IconMaker':
     case 'SgameImage':
@@ -349,7 +392,7 @@ Widget buildToolPageFor(OriginalTool t) {
     case 'CarPriceQuery':
       return _web('车价查询', 'https://www.bing.com/search?q={q}+指导价');
     case 'TrainTicket':
-      return _web('火车票', 'https://www.bing.com/search?q={q}+火车票');
+      return TextFeedPage(title: label, endpoint: 'https://api.yujn.cn/api/hc.php');
     case 'ColorfulRainbowWeather':
     case 'WeatherRanking':
     case 'TemperatureMap':
@@ -427,7 +470,12 @@ Widget buildToolPageFor(OriginalTool t) {
     case 'Ruozhiba':
       return _web('弱智吧', 'https://www.bing.com/search?q={q}+弱智吧');
     case 'WechatArticleParser':
-      return _web('公众号文章解析', 'https://{q}', hint: '粘贴 mp.weixin.qq.com 链接');
+      return TextFeedPage(
+        title: label,
+        endpoint: 'https://api.yujn.cn/api/weixin.php?url={q}',
+        hint: '粘贴 mp.weixin.qq.com 链接',
+        needQuery: true,
+      );
     case 'Sniff':
       return _uns('抓包', '原版用 VPNService 建本地代理抓包，iOS 沙盒不允许 App 自建 VPN 抓包。',
           '用 Mac 上的 Charles / mitmproxy 配合手机代理设置。');
@@ -438,6 +486,7 @@ Widget buildToolPageFor(OriginalTool t) {
     case 'MusicSearch':
     case 'CloudMusicParse':
     case 'QishuiMusicParse':
+      return AudioLibPage(title: label);
     case 'MovieSearch':
     case 'MovieDetails':
     case 'VipVideo':
